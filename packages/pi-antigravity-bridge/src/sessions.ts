@@ -36,6 +36,8 @@ export interface AgySession {
 	 *  builder neither re-injects that summary nor restarts its window on
 	 *  it. Optional/absent when no compaction existed at write time. */
 	digestSummaryId?: string;
+	/** SHA-256 of the last Pi system prompt delivered to this ACP conversation. */
+	systemPromptHash?: string;
 	/** History-sync protocol journal (handoff = "sync"). Absent on digest
 	 *  records and on records predating the sync mode. Zeroed digest
 	 *  watermark fields accompany it (the sync persist contract), so a
@@ -62,6 +64,7 @@ function narrowStoreMap(parsed: unknown): StoreMap {
 		const mc = (value as { lastMessageCount?: unknown }).lastMessageCount;
 		const db = (value as { digestBoundary?: unknown }).digestBoundary;
 		const dci = (value as { digestSummaryId?: unknown }).digestSummaryId;
+		const systemPromptHash = (value as { systemPromptHash?: unknown }).systemPromptHash;
 		// Malformed sync journals narrow to an invalid-sync-state marker
 		// (never throws; self-heals via a named rebuild), so the field is
 		// kept but flagged.
@@ -72,6 +75,7 @@ function narrowStoreMap(parsed: unknown): StoreMap {
 			lastMessageCount: typeof mc === "number" && Number.isFinite(mc) ? mc : 0,
 			...(typeof db === "string" ? { digestBoundary: db } : {}),
 			...(typeof dci === "string" ? { digestSummaryId: dci } : {}),
+			...(typeof systemPromptHash === "string" ? { systemPromptHash } : {}),
 			...(sync ? { sync } : {}),
 		};
 	}
@@ -116,6 +120,7 @@ export class SessionStore {
 			lastMessageCount: s.lastMessageCount ?? 0,
 			...(s.digestBoundary !== undefined ? { digestBoundary: s.digestBoundary } : {}),
 			...(s.digestSummaryId !== undefined ? { digestSummaryId: s.digestSummaryId } : {}),
+			...(s.systemPromptHash !== undefined ? { systemPromptHash: s.systemPromptHash } : {}),
 			...(s.sync !== undefined ? { sync: structuredClone(s.sync) } : {}),
 		};
 	}

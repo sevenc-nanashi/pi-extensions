@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Added
+
+- ACP sends updated Pi system instructions on the next turn without restarting the Antigravity conversation. stream-json still sends them only to new conversations.
+
 ## [1.20.1] - 2026-12-04
 
 ### Fixed
